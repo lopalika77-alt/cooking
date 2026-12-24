@@ -20,6 +20,8 @@ Flavoriz — русскоязычный веб-портал о домашней 
 - `backend/api/index.ts` — serverless-вход NestJS для Vercel; `backend/vercel.json` и `frontend/vercel.json` настраивают маршруты.
 - CI/CD — `.github/workflows/ci.yml` (typecheck+build обоих пакетов) и `deploy.yml` (автодеплой обоих проектов на Vercel после push в `main`).
 - `DEPLOY_VERCEL.md` — пошаговый гайд по настройке Vercel и GitHub Secrets.
+- GitHub-репозиторий: `https://github.com/lopalika77-alt/cooking.git`, ветка `main`. Git инициализирован локально, remote `origin` настроен, коммиты запушены.
+- CI проходит (.github/workflows/ci.yml). Автодеплой (.github/workflows/deploy.yml) настроен, но требует 4 секрета в GitHub → Settings → Secrets → Actions: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`, и 2 проекта на Vercel (Root Directory `frontend` и `backend`, папки одного монорепо). Пока секретов нет — джоб деплоя падает на шаге `vercel pull`.
 - Часть фотографий и шрифтов загружается с внешних сайтов (Unsplash, Google Fonts).
 
 ## Известное поведение
