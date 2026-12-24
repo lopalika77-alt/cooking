@@ -33,9 +33,11 @@
 - Стек согласован: React + Vite + TS, NestJS, монорепо.
 - БД не добавлялась: данные в seed-файлах, API read-only (бесплатно и без инфраструктуры).
 - Избранное и меню хранятся в localStorage; серверного хранения нет.
-- Автодеплой настроен workflow; для работы нужно создать 2 проекта на Vercel и добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) — подробности в `DEPLOY_VERCEL.md`.
+- Код запушен в https://github.com/lopalika77-alt/cooking.git (ветка `main`, коммиты `a46f44d` и `d55e9c2`).
+- GitHub Actions: CI прошёл успешно; Deploy to Vercel падает на шаге «Pull Vercel environment», т.к. Vercel-секреты не добавлены.
+- Нужно создать 2 проекта на Vercel и добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) — подробности в `DEPLOY_VERCEL.md`.
 - Открыто: заменить placeholder-домен backend в `frontend/vercel.json` на реальный после первого деплоя; проверить, что Unsplash-ссылки на изображения валидны.
 
 ## Следующий шаг
 
-Пользователю: следовать `DEPLOY_VERCEL.md` (залить код в GitHub, создать 2 проекта Vercel, добавить секреты). Для будущих правок кода сначала задать уточняющий вопрос и дождаться ответа пользователя.
+Пользователю: создать 2 проекта Vercel (Root Directory `frontend` и `backend`) и добавить секреты в GitHub → Settings → Secrets → Actions по `DEPLOY_VERCEL.md`. После первого деплоя — прописать реальный домен backend в `frontend/vercel.json` и запушить. Для будущих правок кода сначала задать уточняющий вопрос и дождаться ответа пользователя.
