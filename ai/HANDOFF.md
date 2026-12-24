@@ -38,6 +38,7 @@
 - Vercel: у пользователя аккаунт через GitHub бесплатный; проекты нужно создать вручную на vercel.com (Add New… → Project → репозиторий → Root Directory `frontend`, затем `backend`), не меняя Application Preset (Vite/Other) и не заполняя Environment Variables.
 - Нужно добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) — подробности в `DEPLOY_VERCEL.md`.
 - Открыто: заменить placeholder-домен backend в `frontend/vercel.json` на реальный после первого деплоя; проверить, что Unsplash-ссылки на изображения валидны.
+- Исправлен деплой бэкенда на Vercel (ошибка STATIC_BUILD_NO_OUT_DIR): `backend/api/index.js` (JS вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS), `backend/vercel.json` (functions runtime `@vercel/node` + includeFiles `dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), убрана прямая зависимость `express` (конфликт express 4 vs express 5 внутри `@nestjs/platform-express` — теперь API работает). Локально проверено: handler возвращает 200, 13 рецептов, 8 кухонь.
 
 ## Следующий шаг
 

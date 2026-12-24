@@ -1,14 +1,15 @@
 {
   "version": 2,
+  "functions": {
+    "api/index.js": {
+      "runtime": "@vercel/node",
+      "includeFiles": "dist/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/api"
+      "destination": "/api/index.js"
     }
-  ],
-  "functions": {
-    "api/index.ts": {
-      "maxDuration": 10
-    }
-  }
+  ]
 }
