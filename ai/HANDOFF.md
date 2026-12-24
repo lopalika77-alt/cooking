@@ -18,7 +18,7 @@
 
 ## Затронутые файлы
 
-`frontend/**` (package.json, tsconfig.json, vite.config.ts, index.html, vercel.json, .env.example, src/**), `backend/**` (package.json, tsconfig.json, nest-cli.json, vercel.json, api/index.ts, src/**), `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.gitignore`, `DEPLOY_VERCEL.md`, `AI_CONTEXT.md`, `ai/HANDOFF.md`.
+`frontend/**` (package.json, tsconfig.json, vite.config.ts, index.html, vercel.json, .env.example, src/**), `backend/**` (package.json, tsconfig.json, nest-cli.json, vercel.json, api/index.js, public/.gitkeep, src/**), `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `.gitignore`, `DEPLOY_VERCEL.md`, `AI_CONTEXT.md`, `ai/HANDOFF.md`.
 
 ## Проверки
 
@@ -27,19 +27,25 @@
 - `npm --prefix backend run typecheck` и `npm --prefix backend run build` — успешно (NestJS).
 - Логика RecipesService проверена скриптом: 13 рецептов, 4 десерта, фильтры по кухне/поиску/калориям работают.
 - Превью фронтенда проверено в headless-браузере: сайдбар кухонь, десерты (4 карточки), модалка рецепта (4 КБЖУ, 6 ингредиентов, 4 шага), калькулятор порций (300 г → 400 г), избранное, конструктор меню (5 слотов). API-запросы на preview возвращали 500 (нет прокси/бэкенда) — сработал fallback.
+- После фикса backend-хендлера (`api/index.js`) локально проверено: HTTP 200, `/api/recipes` → 13 рецептов, `/api/cuisines` → 8 кухонь, `/api/recipes/tiramisu` → servings 6; `typecheck` и `build` бэкенда проходят.
 
 ## Принятые решения и открытые вопросы
 
 - Стек согласован: React + Vite + TS, NestJS, монорепо.
 - БД не добавлялась: данные в seed-файлах, API read-only (бесплатно и без инфраструктуры).
 - Избранное и меню хранятся в localStorage; серверного хранения нет.
-- Код запушен в https://github.com/lopalika77-alt/cooking.git (ветка `main`, коммиты `a46f44d`, `d55e9c2`, `d16138f` и далее).
-- GitHub Actions: CI (`.github/workflows/ci.yml`) проходит успешно на каждом push; Deploy to Vercel запускается на каждый push в `main`, но пока падает на шаге «Pull Vercel environment», потому что Vercel-секреты ещё не добавлены. После добавления секретов автодеплой фронта и бэка пойдёт сам после каждого коммита — ручной правки workflow не требуется.
+- Код запушен в https://github.com/lopalika77-alt/cooking.git (ветка `main`, коммиты `a46f44d`, `d55e9c2`, `d16138f`, `9363dba`, `b7ed6a5` и далее).
+- GitHub Actions: CI (`.github/workflows/ci.yml`) проходит успешно на каждом push; Deploy to Vercel запускается на каждый push в `main`, но остаётся в `queued`/падает на шаге «Pull Vercel environment», потому что Vercel-секреты ещё не добавлены. После добавления секретов автодеплой фронта и бэка пойдёт сам после каждого коммита — ручной правки workflow не требуется.
+- У Vercel есть и собственная GitHub-интеграция: после push в `main` Vercel сам запускает пересборку обоих проектов (именно на ней была ошибка `STATIC_BUILD_NO_OUT_DIR` для backend). Фикс `b7ed6a5` должен этот путь вылечить; результат нового Vercel-деплоя нужно проверить в Vercel → проект backend → Deployments.
 - Vercel: у пользователя аккаунт через GitHub бесплатный; проекты нужно создать вручную на vercel.com (Add New… → Project → репозиторий → Root Directory `frontend`, затем `backend`), не меняя Application Preset (Vite/Other) и не заполняя Environment Variables.
 - Нужно добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) — подробности в `DEPLOY_VERCEL.md`.
 - Открыто: заменить placeholder-домен backend в `frontend/vercel.json` на реальный после первого деплоя; проверить, что Unsplash-ссылки на изображения валидны.
-- Исправлен деплой бэкенда на Vercel (ошибка STATIC_BUILD_NO_OUT_DIR): `backend/api/index.js` (JS вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS), `backend/vercel.json` (functions runtime `@vercel/node` + includeFiles `dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), убрана прямая зависимость `express` (конфликт express 4 vs express 5 внутри `@nestjs/platform-express` — теперь API работает). Локально проверено: handler возвращает 200, 13 рецептов, 8 кухонь.
+- Исправлен деплой бэкенда на Vercel (ошибка `STATIC_BUILD_NO_OUT_DIR`): `backend/api/index.js` (CommonJS-хендлер вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS; подключает собранный `dist/app.module`), `backend/vercel.json` (`functions.api/index.js` runtime `@vercel/node` + `includeFiles: dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), удалена прямая зависимость `express` из `backend/package.json` (конфликт express 4 с express 5 внутри `@nestjs/platform-express`; используется вложенный express 5 через `require.resolve`).
 
 ## Следующий шаг
 
-Пользователю: создать 2 проекта Vercel (Root Directory `frontend` и `backend`) и добавить секреты в GitHub → Settings → Secrets → Actions по `DEPLOY_VERCEL.md`. После первого деплоя — прописать реальный домен backend в `frontend/vercel.json` и запушить. Для будущих правок кода сначала задать уточняющий вопрос и дождаться ответа пользователя.
+1. Проверить в Vercel → проект backend → Deployments результат пересборки после коммита `b7ed6a5` (ошибка `STATIC_BUILD_NO_OUT_DIR` должна уйти).
+2. Добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) в GitHub → Settings → Secrets and variables → Actions, чтобы заработал Deploy workflow из GitHub Actions.
+3. Взять реальный домен задеплоенного backend (вида `https://cooking-backend-xxxx.vercel.app`) и заменить placeholder `https://flavoriz-api.vercel.app` в `frontend/vercel.json`, затем запушить.
+
+Для будущих правок кода сначала задать уточняющий вопрос и дождаться ответа пользователя.
