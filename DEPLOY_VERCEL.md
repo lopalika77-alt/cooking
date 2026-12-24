@@ -18,20 +18,11 @@
 
 ---
 
-## 2. Залей код в GitHub
+## 2. Код уже в GitHub
 
-В папке проекта (нужен установленный Git):
+Репозиторий: https://github.com/lopalika77-alt/cooking.git (ветка `main`). Ветка уже создана и запушена, workflow-файлы лежат в `.github/workflows/`.
 
-```powershell
-git init
-git add .
-git commit -m "Flavoriz: React+NestJS монорепо, кухни, десерты, КБЖУ, конструктор меню"
-git branch -M main
-git remote add origin https://github.com/ТВОЙ_ЛОГИН/flavoriz.git
-git push -u origin main
-```
-
-> Репозиторий должен быть **приватным или публичным** — не важно. Создай пустой репозиторий на GitHub без README.
+> После любых изменений: `git add -A && git commit -m "..." && git push` — запустится CI и деплой на Vercel (после настройки секретов, см. ниже).
 
 ---
 
