@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffaf3" />
+    <meta name="description" content="Flavoriz — вдохновение, рецепты и удовольствие от домашней кухни." />
+    <title>Flavoriz — вкус начинается здесь</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Flavoriz — на главную">FLA<span>VORIZ</span><i>.</i></a>
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a class="active" href="#home">Главная</a>
+        <a href="#about">О нас</a>
+        <a href="#recipes">Рецепты</a>
+        <a href="#journal">Журнал</a>
+      </nav>
+      <div class="header-actions">
+        <label class="search-box"><span class="sr-only">Поиск рецептов</span><input id="recipe-search" type="search" placeholder="Найти рецепт..." /><span aria-hidden="true">⌕</span></label>
+        <button class="profile-button" type="button" aria-label="Профиль">А</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero page-shell" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Вдохновение на каждый день</p>
+          <h1>Откройте для себя<br />вкус <span>новых открытий</span></h1>
+          <p class="hero-description">Готовьте с удовольствием, пробуйте новое и находите рецепты, которые захочется сохранить навсегда.</p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#recipes">Найти свой рецепт <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#about"><span class="play-icon">▶</span> Наша история</a>
+          </div>
+          <div class="hero-social-proof">
+            <div class="avatar-stack" aria-hidden="true"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&amp;fit=crop&amp;w=72&amp;q=80" alt="" /><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&amp;fit=crop&amp;w=72&amp;q=80" alt="" /><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&amp;fit=crop&amp;w=72&amp;q=80" alt="" /></div>
+            <p><strong>12 000+</strong><br />домашних поваров с нами</p>
+            <span class="rating">★★★★★ <small>4.9 / 5</small></span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img class="hero-image" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&amp;fit=crop&amp;w=1200&amp;q=88" alt="Яркий свежий салат с зеленью, овощами и апельсином" />
+          <div class="image-shade"></div>
+          <div class="hero-image-label"><span>Рецепт недели</span><strong>Свежесть<br />в каждой детали</strong></div>
+          <button class="floating-heart favorite-button" type="button" aria-label="Добавить рецепт в избранное" aria-pressed="false">♡</button>
+          <div class="recipe-note"><span class="note-icon">✦</span><div><strong>На приготовление</strong><span>Всего 25 минут</span></div><span class="note-arrow">↗</span></div>
+          <div class="hero-sparkle" aria-hidden="true">✳</div>
+        </div>
+        <div class="hero-number" aria-hidden="true">01 <span>— 04</span></div>
+      </section>
+
+      <section class="values page-shell" id="about" aria-label="Наш подход">
+        <article class="value-item"><span class="value-icon">♧</span><div><h2>Просто и понятно</h2><p>Пошаговые рецепты, которые получаются с первого раза.</p></div></article>
+        <article class="value-item"><span class="value-icon">✳</span><div><h2>Идеи на каждый день</h2><p>Вдохновение для завтрака, ужина и особых поводов.</p></div></article>
+        <article class="value-item"><span class="value-icon">♡</span><div><h2>Еда объединяет</h2><p>Делитесь любимыми блюдами с нашим сообществом.</p></div></article>
+      </section>
+
+      <section class="recipes-section page-shell" id="recipes">
+        <div class="section-heading">
+          <div><p class="eyebrow">Вкусные идеи уже здесь</p><h2>Популярные <span>рецепты</span></h2></div>
+          <a class="text-link desktop-link" href="#recipe-grid">Все рецепты <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="recipe-toolbar">
+          <div class="category-filters" role="group" aria-label="Фильтр по категории">
+            <button class="filter-chip selected" type="button" data-filter="all">Все рецепты</button>
+            <button class="filter-chip" type="button" data-filter="breakfast">Завтраки</button>
+            <button class="filter-chip" type="button" data-filter="lunch">Обеды</button>
+            <button class="filter-chip" type="button" data-filter="dinner">Ужины</button>
+            <button class="filter-chip" type="button" data-filter="dessert">Десерты</button>
+          </div>
+          <span class="result-count" id="result-count">6 рецептов</span>
+        </div>
+        <div class="recipe-grid" id="recipe-grid">
+          <article class="recipe-card" data-category="lunch" data-search="свежий салат авокадо обед овощи">
+            <div class="recipe-photo"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&amp;fit=crop&amp;w=720&amp;q=85" alt="Салат из свежих овощей, зелени и авокадо" /><span class="photo-tag">Легкий обед</span><button class="card-heart favorite-button" type="button" aria-label="Добавить салат в избранное" aria-pressed="false">♡</button></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>САЛАТЫ</span><span>◷ 20 мин</span></div><h3>Зеленый салат с авокадо</h3><div class="recipe-bottom"><span class="recipe-rating">★ 4.9 <small>(128)</small></span><a href="#journal" aria-label="Открыть рецепт: Зеленый салат с авокадо">↗</a></div></div>
+          </article>
+          <article class="recipe-card" data-category="dinner" data-search="паста томаты базилик ужин итальянская">
+            <div class="recipe-photo"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&amp;fit=crop&amp;w=720&amp;q=85" alt="Паста с томатами, сыром и свежим базиликом" /><span class="photo-tag">Любимое</span><button class="card-heart favorite-button" type="button" aria-label="Добавить пасту в избранное" aria-pressed="false">♡</button></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>ИТАЛЬЯНСКАЯ КУХНЯ</span><span>◷ 30 мин</span></div><h3>Паста с томатами и базиликом</h3><div class="recipe-bottom"><span class="recipe-rating">★ 5.0 <small>(96)</small></span><a href="#journal" aria-label="Открыть рецепт: Паста с томатами и базиликом">↗</a></div></div>
+          </article>
+          <article class="recipe-card" data-category="breakfast" data-search="тосты яйцо завтрак авокадо">
+            <div class="recipe-photo"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&amp;fit=crop&amp;w=720&amp;q=85" alt="Тосты с яйцом и овощами на завтрак" /><span class="photo-tag">Завтрак за 10 минут</span><button class="card-heart favorite-button" type="button" aria-label="Добавить тосты в избранное" aria-pressed="false">♡</button></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>ЗАВТРАКИ</span><span>◷ 10 мин</span></div><h3>Тосты с яйцом и зеленью</h3><div class="recipe-bottom"><span class="recipe-rating">★ 4.8 <small>(74)</small></span><a href="#journal" aria-label="Открыть рецепт: Тосты с яйцом и зеленью">↗</a></div></div>
+          </article>
+          <article class="recipe-card" data-category="dinner" data-search="лосось рыба ужин овощи запеченный">
+            <div class="recipe-photo"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&amp;fit=crop&amp;w=720&amp;q=85" alt="Запеченная рыба с зеленью и овощами" /><span class="photo-tag">Выбор шефа</span><button class="card-heart favorite-button" type="button" aria-label="Добавить рыбу в избранное" aria-pressed="false">♡</button></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>ОСНОВНЫЕ БЛЮДА</span><span>◷ 35 мин</span></div><h3>Лосось с лимоном и травами</h3><div class="recipe-bottom"><span class="recipe-rating">★ 4.9 <small>(112)</small></span><a href="#journal" aria-label="Открыть рецепт: Лосось с лимоном и травами">↗</a></div></div>
+          </article>
+          <article class="recipe-card" data-category="lunch" data-search="суп овощи обед крем-суп">
+            <div class="recipe-photo"><img src="https://images.unsplash.com/photo-1547592180-86f3e5b6d2d3?auto=format&amp;fit=crop&amp;w=720&amp;q=85" alt="Овощной суп с зеленью" /><span class="photo-tag">Согревает душу</span><button class="card-heart favorite-button" type="button" aria-label="Добавить суп в избранное" aria-pressed="false">♡</button></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>СУПЫ</span><span>◷ 40 мин</span></div><h3>Пряный овощной суп</h3><div class="recipe-bottom"><span class="recipe-rating">★ 4.7 <small>(53)</small></span><a href="#journal" aria-label="Открыть рецепт: Пряный овощной суп">↗</a></div></div>
+          </article>
+          <article class="recipe-card" data-category="dessert" data-search="ягоды десерт панкейки сладкий завтрак">
+            <div class="recipe-photo"><img src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&amp;fit=crop&amp;w=720&amp;q=85" alt="Пышные панкейки с ягодами и сиропом" /><span class="photo-tag">Сладкий момент</span><button class="card-heart favorite-button" type="button" aria-label="Добавить панкейки в избранное" aria-pressed="false">♡</button></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>ДЕСЕРТЫ</span><span>◷ 25 мин</span></div><h3>Панкейки с сезонными ягодами</h3><div class="recipe-bottom"><span class="recipe-rating">★ 5.0 <small>(201)</small></span><a href="#journal" aria-label="Открыть рецепт: Панкейки с сезонными ягодами">↗</a></div></div>
+          </article>
+        </div>
+        <p class="empty-state" id="empty-state" hidden>Ничего не нашлось. Попробуйте изменить запрос или выбрать другую категорию.</p>
+        <div class="all-recipes-wrap"><a class="button button-outline" href="#recipe-grid">Смотреть все рецепты <span aria-hidden="true">↗</span></a></div>
+      </section>
+
+      <section class="journal-section page-shell" id="journal">
+        <div class="journal-image"><img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Домашний повар готовит на светлой кухне" /><div class="journal-image-caption"><span>FLAVORIZ JOURNAL</span><strong>Вкус начинается<br />с любопытства.</strong></div></div>
+        <div class="journal-copy"><p class="eyebrow">Истории за общим столом</p><h2>Готовить — значит<br />делиться <span>любовью</span></h2><p>Мы верим, что лучшие моменты случаются на кухне. Ищите новые сочетания, учитесь у шефов и собирайте близких за одним столом.</p><a class="text-link" href="#newsletter">Читать наш журнал <span aria-hidden="true">↗</span></a><div class="journal-stat"><strong>5 000<span>+</span></strong><span>идей, историй<br />и вкусных открытий</span></div></div>
+      </section>
+
+      <section class="newsletter page-shell" id="newsletter"><div><p class="eyebrow">Письмо с хорошим вкусом</p><h2>Немного вдохновения<br />к вашему <span>столу</span></h2></div><form class="newsletter-form" id="newsletter-form"><label class="sr-only" for="email">Ваш адрес электронной почты</label><input id="email" type="email" placeholder="Ваш email" required /><button class="button button-dark" type="submit">Подписаться <span aria-hidden="true">↗</span></button><p class="form-message" id="form-message" aria-live="polite">Только любимые рецепты. Никакого спама.</p></form><span class="newsletter-flower" aria-hidden="true">✳</span></section>
+    </main>
+
+    <footer class="site-footer page-shell"><a class="brand" href="#home">FLA<span>VORIZ</span><i>.</i></a><p>Готовьте с удовольствием. Делитесь с любовью.</p><div class="footer-links"><a href="#about">О проекте</a><a href="#recipes">Рецепты</a><a href="#journal">Журнал</a><a href="mailto:hello@flavoriz.ru">Контакты</a></div><span class="copyright">© 2025 Flavoriz</span></footer>
+  </body>
+</html>
