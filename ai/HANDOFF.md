@@ -4,54 +4,42 @@
 
 ## Текущая задача
 
-Отключить дублирующий Git-деплой Vercel для production-ветки `main`, сохранив GitHub Actions как единственный путь production-деплоя обоих проектов.
+Срочно опубликовать готовую основу обновлённого Flavoriz; оставшиеся этапы продолжить после урока пользователя.
 
 ## Последний результат
 
-В `frontend/vercel.json` и `backend/vercel.json` установлено `git.deploymentEnabled.main: false`: Git-деплой Vercel для `main` отключён в конфигурации, preview-деплои других веток сохраняются. Коммит `0360a46` отправлен в `main`; запуск GitHub Actions `51759767294` и оба deploy-задания завершились успешно. Оба production API вернули по 13 рецептов. Число GitHub-origin деплоев в Vercel Dashboard отдельно не проверено.
-
-Создано монорепо:
-
-- `frontend/` — React 18 + Vite 6 + TS: сайдбар кухонь, сливовый блок «Десерты», карточки с КБЖУ, модалка рецепта (ингредиенты с чекбоксами, шаги, калькулятор порций), поиск, фильтры категорий, ползунок калорийности, избранное и конструктор меню на localStorage, fallback-данные при недоступном API.
-- `backend/` — NestJS 11 read-only API (`/api/recipes`, `/api/recipes/:id`, `/api/cuisines`, `/api/categories`, `/api/health`), 13 рецептов в seed-файлах (8 кухонь, 4 десерта), serverless-вход для Vercel.
-- `.github/workflows/ci.yml` и `deploy.yml` — проверка сборки и автодеплой фронта и бэка на Vercel после push в `main`.
-- `DEPLOY_VERCEL.md` — гайд по настройке проектов Vercel, rewrite API и секретов.
-- Legacy `index.html`, `styles.css`, `script.js` оставлены как визуальный референс.
+- В приложении добавлены общий layout и страницы `/`, `/about`, `/contact`, `/recipes`, `/recipes/:id`; сохранены поиск, фильтры, избранное, планировщик, quick view и масштабирование порций.
+- Каталог расширен с 13 до 33 рецептов. Backend и frontend fallback содержат по 33 уникальных одинаковых ID; локальный API вернул 33 записи.
+- У новых страниц проверены HTTP-ответы `200`, но это проверка SPA fallback, не подтверждение полноценного отображения и поведения в браузере.
+- Frontend/backend typecheck и production build прошли; ответ detail API для `shakshuka-tomatoes-eggs` содержит 8 ингредиентов и 3 шага.
+- Ручная сверка редакционных рецептов, ингредиентов и КБЖУ по источникам ещё не завершена. Не заявлять, что все 20 новых рецептов уже независимо проверены.
+- Основа подготовлена к запрошенному push в `main`; после отправки проверить оба deploy-job в GitHub Actions и состояние `Ready` на Vercel.
 
 ## Затронутые файлы
 
-В этой задаче: `frontend/vercel.json`, `backend/vercel.json`, `DEPLOY_VERCEL.md`, `AI_CONTEXT.md`, `ai/HANDOFF.md`.
+Основная работа: `frontend/src/App.tsx`, `main.tsx`, `styles.css`, `data/seed.ts`, `components/RecipeCard.tsx`, `RecipeModal.tsx`, новые `components/RecipeImage.tsx`, `components/SiteLayout.tsx` и страницы `frontend/src/pages/`; `frontend/package.json`/lock; `backend/src/data/recipes.ts`. Контекст: `AI_CONTEXT.md`, `ai/HANDOFF.md`. Локальные `example/`, `.junie/plans/` и `console.log('waited')` в публикацию не включать.
 
 ## Проверки
 
-- `npm --prefix frontend run typecheck` — успешно.
-- `npm --prefix frontend run build` — успешно (Vite).
-- `npm --prefix backend run typecheck` и `npm --prefix backend run build` — успешно (NestJS).
-- Логика RecipesService проверена скриптом: 13 рецептов, 4 десерта, фильтры по кухне/поиску/калориям работают.
-- Превью фронтенда проверено в headless-браузере: сайдбар кухонь, десерты (4 карточки), модалка рецепта (4 КБЖУ, 6 ингредиентов, 4 шага), калькулятор порций (300 г → 400 г), избранное, конструктор меню (5 слотов). API-запросы на preview возвращали 500 (нет прокси/бэкенда) — сработал fallback.
-- После фикса backend-хендлера (`api/index.js`) локально проверено: HTTP 200, `/api/recipes` → 13 рецептов, `/api/cuisines` → 8 кухонь, `/api/recipes/tiramisu` → servings 6; `typecheck` и `build` бэкенда проходят.
-- JSON в `frontend/vercel.json` и `backend/vercel.json` разобран без ошибок; `git diff --check` — без ошибок (Git сообщил только о нормализации LF/CRLF).
-- GitHub Actions run `51759767294` — `success`; задания `Deploy frontend → Vercel` и `Deploy backend (NestJS) → Vercel` — `success` на коммите `0360a46`.
-- Production API через frontend rewrite и напрямую через backend ответили по 13 рецептов. Vercel Dashboard не проверялся, поэтому отсутствие второго Git-origin production deployment не подтверждено визуально.
+- `npm --prefix frontend run typecheck`, `npm --prefix backend run typecheck` — успешно.
+- `npm --prefix frontend run build`, `npm --prefix backend run build` — успешно.
+- Локальный API `/api/recipes` — 33 записи; detail `shakshuka-tomatoes-eggs` — 8 ингредиентов, 3 шага.
+- Backend recipes и frontend fallback — по 33 уникальных ID, расхождений нет.
+- `/`, `/about`, `/contact`, `/recipes`, `/recipes/shakshuka-tomatoes-eggs` вернули HTTP `200`; интерактивная браузерная и мобильная проверка не выполнялась.
+- `git diff --check` прошёл до обновления этого handoff; повторить перед коммитом.
 
 ## Принятые решения и открытые вопросы
 
-- Стек согласован: React + Vite + TS, NestJS, монорепо.
-- БД не добавлялась: данные в seed-файлах, API read-only (бесплатно и без инфраструктуры).
-- Избранное и меню хранятся в localStorage; серверного хранения нет.
-- Код запушен в https://github.com/lopalika77-alt/cooking.git (ветка `main`, коммиты `a46f44d`, `d55e9c2`, `d16138f`, `9363dba`, `b7ed6a5` и далее).
-- GitHub Actions CI (`.github/workflows/ci.yml`) проверяет типы и сборки. Пользователь сообщил, что добавил четыре Vercel-секрета в GitHub; их значения не записывать.
-- GitHub Actions workflow `deploy.yml` публикует frontend и backend через Vercel CLI после `push` в `main`; пользователь сообщил, что добавил необходимые GitHub Secrets. Значения секретов не записывать.
-- Конфигурация `git.deploymentEnabled` отключает Git-деплой только для `main`; preview-деплои других веток оставлены включёнными. Для прямого подтверждения отсутствия дубля пользователь может проверить список Production Deployments обоих проектов в Vercel Dashboard.
-- Vercel: у пользователя аккаунт через GitHub бесплатный; проекты нужно создать вручную на vercel.com (Add New… → Project → репозиторий → Root Directory `frontend`, затем `backend`), не меняя Application Preset (Vite/Other) и не заполняя Environment Variables.
-- Backend задеплоен на Vercel (production `https://cooking-backend-dstf.vercel.app`), фронт — на `https://cooking-frontend-gules.vercel.app` (Vercel-деплой по `febd353`). `frontend/vercel.json` проксирует `/api/*` на production-домен backend. Проверено end-to-end: фронт открывается, `/api/recipes` на фронте отдаёт JSON 13 рецептов с `cuisineName` (ходит в живой NestJS API, не fallback). Bэкенд: `/api/recipes` → 13, `/api/cuisines` → 8, `/api/recipes/tiramisu` → 200.
-- Исправлен деплой бэкенда на Vercel (ошибка `STATIC_BUILD_NO_OUT_DIR`): `backend/api/index.js` (CommonJS-хендлер вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS; подключает собранный `dist/app.module`), `backend/vercel.json` (`functions.api/index.js` с `includeFiles: dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), удалена прямая зависимость `express` из `backend/package.json` (конфликт express 4 с express 5 внутри `@nestjs/platform-express`; используется вложенный express 5 через `require.resolve`).
-- Ошибка `invalid_function_runtime` (Vercel требует версию в runtime) исправлена коммитом `546192e`: из `backend/vercel.json` убрано поле `runtime` из `functions.api/index.js` — Node-рантайм Vercel определяет автоматически.
+- Сейчас публикуется только основа портала; блог, статьи, AI-помощник и финальная motion/accessibility-полировка не входят в этот быстрый релиз.
+- В каталоге не показывать неподтверждённые рейтинги и счётчики отзывов; избранное и план меню остаются локальными в браузере.
+- Контакты остаются информационными: нет проверенного канала связи и формы отправки.
+- Перед реальным AI-провайдером согласовать модель и бюджет; ключ хранить только в backend environment variables.
+- Production-деплой запускается после push в `main`; GitHub Secrets уже настроены пользователем, их значения не записывать и не запрашивать.
 
 ## Следующий шаг
 
-При необходимости вручную проверить в Vercel Dashboard, что для коммита `0360a46` у каждого проекта виден один production-деплой со статусом `Ready`, а второго Git-интеграционного деплоя нет.
-
-Идеи для дальнейшего развития (не делаться без согласования): больше рецептов, БД (Vercel KV/Neon), отдельная страница рецепта, расширение конструктора меню.
-
-Для будущих правок кода сначала задать уточняющий вопрос и дождаться ответа пользователя.
+1. После публикации проверить оба задания GitHub Actions и production-статусы Vercel.
+2. Завершить ручную редакционную проверку 20 новых рецептов: ингредиенты, шаги, время, КБЖУ и достоверность; затем повторно сверить API/fallback.
+3. Пройти реальные страницы в браузере: прямые URL, Back/Forward, поиск/фильтры, избранное, план меню, порции, клавиатура и мобильная ширина.
+4. По плану `.junie/plans/flavoriz-portal-redesign.md` добавить блог и статьи, затем согласовать AI-провайдера/лимит и реализовать помощника, после чего завершить motion и accessibility-review.
+5. Перед новыми правками исходного кода задать пользователю конкретный вопрос и дождаться ответа; при продолжении сначала прочитать этот файл и `AI_CONTEXT.md`.

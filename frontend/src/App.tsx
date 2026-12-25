@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { fetchCategories, fetchCuisines, fetchRecipe, fetchRecipes } from "./api";
 import { FALLBACK_CATEGORIES, FALLBACK_CUISINES, FALLBACK_RECIPES } from "./data/seed";
 import { getRecipeWord } from "./lib/format";
 import { useLocalStorage } from "./lib/storage";
 import type { Category, Cuisine, Recipe } from "./types";
+import { AboutPage } from "./pages/AboutPage";
+import { ContactPage } from "./pages/ContactPage";
+import { HomePage } from "./pages/HomePage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { RecipesPage } from "./pages/RecipesPage";
+import { RecipePage } from "./pages/RecipePage";
 import { Sidebar } from "./components/Sidebar";
 import { RecipeCard } from "./components/RecipeCard";
 import { RecipeModal } from "./components/RecipeModal";
 import { FavoritesDrawer } from "./components/FavoritesDrawer";
 import { MenuBuilderDrawer, type MenuSlots } from "./components/MenuBuilderDrawer";
+import { SiteLayout } from "./components/SiteLayout";
 
 type Panel = "favorites" | "menu" | null;
 
@@ -27,7 +35,6 @@ export function App() {
 
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
-  const [navOpen, setNavOpen] = useState(false);
   const [cuisinesMobileOpen, setCuisinesMobileOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -35,6 +42,8 @@ export function App() {
   const [menuSlots, setMenuSlots] = useLocalStorage<MenuSlots>("flavoriz:menu", EMPTY_SLOTS);
 
   const toastTimer = useRef<number | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   const showToast = (message: string) => {
     setToast(message);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -99,12 +108,30 @@ export function App() {
     setCuisinesMobileOpen(false);
   };
 
+  const resetHomeFilters = () => {
+    setActiveCuisine("all");
+    setDessertMode(false);
+    setActiveCategory("all");
+  };
+
   const openDesserts = () => {
     setDessertMode(true);
     setActiveCuisine("all");
     setActiveCategory("all");
     setPanel(null);
-    headingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (location.pathname !== "/" && location.pathname !== "/recipes") {
+      navigate("/recipes");
+      return;
+    }
+    (headingRef.current ?? document.getElementById("recipes-heading"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const resetFilters = () => {
+    setActiveCuisine("all");
+    setActiveCategory("all");
+    setSearch("");
+    setMaxCalories(0);
+    setDessertMode(false);
   };
 
 
@@ -154,71 +181,22 @@ export function App() {
   };
 
   return (
-    <>
-      <header className="site-header">
-        <button className="brand" type="button" onClick={() => { setActiveCuisine("all"); setDessertMode(false); setActiveCategory("all"); }}>
-          FLA<span>VORIZ</span><i>.</i>
-        </button>
-
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label="Открыть меню"
-          aria-expanded={navOpen}
-          onClick={() => setNavOpen((v) => !v)}
-        >
-          <span />
-          <span />
-        </button>
-
-        <nav className={`main-nav${navOpen ? " open" : ""}`} aria-label="Основная навигация">
-          <button type="button" className="active" onClick={() => { setActiveCuisine("all"); setDessertMode(false); setActiveCategory("all"); setNavOpen(false); }}>
-            Главная
-          </button>
-          <button type="button" onClick={() => { setDessertMode(true); setActiveCuisine("all"); setActiveCategory("all"); setNavOpen(false); }}>
-            Десерты
-          </button>
-          <button type="button" onClick={() => { setPanel("menu"); setNavOpen(false); }}>
-            Меню дня
-          </button>
-          <button type="button" onClick={() => { setPanel("favorites"); setNavOpen(false); }}>
-            Избранное
-          </button>
-        </nav>
-
-        <div className="header-actions">
-          <label className="search-box">
-            <span className="sr-only">Поиск рецептов</span>
-            <input
-              type="search"
-              placeholder="Найти рецепт..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <span aria-hidden="true">⌕</span>
-          </label>
-          <button
-            className="icon-btn"
-            type="button"
-            aria-label={`Избранное (${favorites.length})`}
-            onClick={() => setPanel("favorites")}
-          >
-            ♥
-            {favorites.length > 0 && <span className="badge-count">{favorites.length}</span>}
-          </button>
-          <button
-            className="icon-btn"
-            type="button"
-            aria-label={`Конструктор меню (${menuRecipeIds.length})`}
-            onClick={() => setPanel("menu")}
-          >
-            🍽
-            {menuRecipeIds.length > 0 && <span className="badge-count">{menuRecipeIds.length}</span>}
-          </button>
-        </div>
-      </header>
-
-      <div className="layout page-shell">
+    <SiteLayout
+      search={search}
+      onSearchChange={setSearch}
+      favoriteCount={favorites.length}
+      menuCount={menuRecipeIds.length}
+      onHome={resetHomeFilters}
+      onOpenFavorites={() => setPanel("favorites")}
+      onOpenMenu={() => setPanel("menu")}
+      onOpenDesserts={openDesserts}
+    >
+      <Routes>
+        <Route
+          path="/"
+          element={(
+            <HomePage>
+              <div className="layout page-shell">
         <Sidebar
           cuisines={cuisines}
           activeCuisine={dessertMode ? "all" : activeCuisine}
@@ -259,7 +237,7 @@ export function App() {
               />
               <div className="hero-shade" />
               <div className="hero-label">
-                <span>Рецепт недели</span>
+                <span>Идеи Flavoriz</span>
                 <strong>
                   Свежесть
                   <br />в каждой детали
@@ -303,7 +281,7 @@ export function App() {
                     </>
                   ) : (
                     <>
-                      Популярные <span>рецепты</span>
+                      Идеи для <span>вашего меню</span>
                     </>
                   )}
                 </h2>
@@ -388,26 +366,52 @@ export function App() {
             )}
           </section>
         </main>
-      </div>
-
-      <footer className="site-footer">
-        <span className="brand" style={{ fontSize: 17 }}>
-          FLA<span>VORIZ</span><i>.</i>
-        </span>
-        <p>Готовьте с удовольствием. Делитесь с любовью.</p>
-        <div className="footer-links">
-          <button type="button" onClick={() => setPanel("menu")}>
-            Конструктор меню
-          </button>
-          <button type="button" onClick={() => setPanel("favorites")}>
-            Избранное
-          </button>
-          <button type="button" onClick={openDesserts}>
-            Десерты
-          </button>
-        </div>
-        <span className="copyright">© 2025 Flavoriz</span>
-      </footer>
+              </div>
+            </HomePage>
+          )}
+        />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route
+          path="/recipes"
+          element={(
+            <RecipesPage
+              recipes={recipes}
+              cuisines={cuisines}
+              categories={categories}
+              favorites={favorites}
+              activeCuisine={activeCuisine}
+              activeCategory={activeCategory}
+              maxCalories={maxCalories}
+              dessertMode={dessertMode}
+              onSelectCuisine={selectCuisine}
+              onOpenDesserts={openDesserts}
+              onSelectCategory={(id) => {
+                setActiveCategory(id);
+                setDessertMode(false);
+              }}
+              onChangeMaxCalories={setMaxCalories}
+              onResetFilters={resetFilters}
+              onToggleFavorite={handleFavoriteFromCard}
+              onOpenRecipe={setSelectedRecipe}
+            />
+          )}
+        />
+        <Route
+          path="/recipes/:id"
+          element={(
+            <RecipePage
+              isFavorite={(id) => favorites.includes(id)}
+              isInMenu={(id) => menuRecipeIds.includes(id)}
+              onToggleFavorite={toggleFavorite}
+              onToggleMenu={handleMenuToggle}
+              onOpenQuickView={setSelectedRecipe}
+              onToast={showToast}
+            />
+          )}
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
 
       {selectedRecipe && (
         <RecipeModal
@@ -451,6 +455,6 @@ export function App() {
           {toast}
         </div>
       )}
-    </>
+    </SiteLayout>
   );
 }

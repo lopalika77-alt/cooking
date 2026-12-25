@@ -15,10 +15,10 @@ Flavoriz — русскоязычный веб-портал о домашней 
 
 ## Технологии и структура
 
-- `frontend/` — React 18 + Vite 6 + TypeScript (strict). Компоненты: `App`, `Sidebar`, `RecipeCard`, `RecipeModal`, `FavoritesDrawer`, `MenuBuilderDrawer`, `Modal`. Данные fallback — `src/data/seed.ts`, API-клиент — `src/api.ts`.
-- `backend/` — NestJS 11 (CommonJS), данные рецептов в `src/data/recipes.ts` и `src/data/cuisines.ts` (без БД). Контроллер `/api`: `recipes`, `recipes/:id`, `cuisines`, `categories`, `health`.
+- `frontend/` — React 18 + Vite 6 + TypeScript (strict) с React Router. Реализованы `/`, `/about`, `/contact`, `/recipes` и `/recipes/:id`; `App` сохраняет поиск, фильтры, избранное, планировщик меню и quick view. Страницы каталога/рецепта находятся в `src/pages/`; общая навигация — `SiteLayout`. Компоненты рецептов: `RecipeCard`, `RecipeModal`, `RecipeImage`; данные fallback — `src/data/seed.ts`, API-клиент — `src/api.ts`.
+- `backend/` — NestJS 11 (CommonJS), 33 рецепта хранятся в `src/data/recipes.ts`, кухни — в `src/data/cuisines.ts` (без БД). Контроллер `/api`: `recipes`, `recipes/:id`, `cuisines`, `categories`, `health`; ID 33 записей сверены с frontend fallback.
 - `backend/api/index.js` — serverless-вход NestJS для Vercel (CommonJS: подключает собранный `dist/app.module`, экспортирует Express-handler; `api/index.ts` удалён). `backend/vercel.json`: `functions.api/index.js` с `includeFiles: dist/**` (без поля `runtime` — Vercel требует версию в runtime, иначе ошибка `invalid_function_runtime`; Node-рантайм определяется автоматически), rewrite `/(.*)` → `/api/index.js`. `backend/public/.gitkeep` — пустой статический output, чтобы Vercel не падал с `STATIC_BUILD_NO_OUT_DIR`. Прямая зависимость `express` из `backend/package.json` удалена (конфликт express 4 с express 5 внутри `@nestjs/platform-express`). `frontend/vercel.json` — rewrite `/api/*` на production-домен backend `https://cooking-backend-dstf.vercel.app/api/:path*` + SPA-fallback. Бэкенд задеплоен и проверен на Vercel (production: `https://cooking-backend-dstf.vercel.app`): `/api/recipes` → 13, `/api/cuisines` → 8, `/api/recipes/tiramisu` → 200.
-- CI/CD — `.github/workflows/ci.yml` (typecheck+build обоих пакетов) и `deploy.yml` (production-деплой обоих проектов на Vercel через CLI после push в `main`). Для обоих проектов в `vercel.json` отключён Git-деплой Vercel на ветке `main`, чтобы не было дублирующих production-деплоев; preview-деплои других веток сохраняются. Деплой Actions использует секреты `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND` и `VERCEL_PROJECT_ID_BACKEND`; значения секретов не хранить в репозитории.
+- CI/CD — `.github/workflows/ci.yml` (typecheck+build обоих пакетов) и `deploy.yml` (production-деплой обоих проектов через Vercel CLI после `push` в `main`). Deploy-команды Actions запускаются из корня репозитория; отдельные Root Directory проектов Vercel остаются `frontend` и `backend`. В обоих `vercel.json` Git-деплой Vercel на `main` отключён (`git.deploymentEnabled.main: false`), чтобы не создавать дублирующие production-деплои; preview-деплои других веток сохраняются. Для Actions нужны секреты `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND` и `VERCEL_PROJECT_ID_BACKEND`; значения секретов не хранить в репозитории. Production обновляется после отправки изменений в `main` (`push`), а не от локального коммита или push в другую ветку.
 - `DEPLOY_VERCEL.md` — пошаговый гайд по настройке Vercel и GitHub Secrets.
 - GitHub-репозиторий: `https://github.com/lopalika77-alt/cooking.git`, ветка `main`. Git инициализирован локально, remote `origin` настроен, коммиты запушены.
 - Часть фотографий и шрифтов загружается с внешних сайтов (Unsplash, Google Fonts).
@@ -26,7 +26,7 @@ Flavoriz — русскоязычный веб-портал о домашней 
 
 ## Известное поведение
 
-- Левый сайдбар: кухни мира с количеством блюд; отдельная выделенная карточка-коллекция «Десерты».
+- Левый сайдбар: кухни мира с количеством блюд; отдельная выделенная карточка-коллекция «Десерты». Каталог и полные страницы рецептов доступны также по отдельным URL; быстрый просмотр в модальном окне сохранён.
 - Карточки рецептов показывают КБЖУ на порцию (ккал, белки, жиры, углеводы).
 - Модалка рецепта: подробное описание, КБЖУ, ингредиенты с чекбоксами, пошаговые инструкции и **калькулятор порций** (пересчёт количества ингредиентов).
 - Поиск, фильтр по категориям, ползунок максимальной калорийности, **избранное** (localStorage) и **конструктор меню на день** (слоты приёмов пищи + суммарное КБЖУ, localStorage).

@@ -1,5 +1,7 @@
+import { Link } from "react-router-dom";
 import type { Recipe } from "../types";
 import { CATEGORY_LABELS } from "../lib/format";
+import { RecipeImage } from "./RecipeImage";
 
 interface Props {
   recipe: Recipe;
@@ -13,7 +15,7 @@ export function RecipeCard({ recipe, isFavorite, onToggleFavorite, onOpen }: Pro
   return (
     <article className={`recipe-card${isDessert ? " is-dessert" : ""}`}>
       <div className="recipe-photo">
-        <img src={recipe.image} alt={recipe.title} loading="lazy" />
+        <RecipeImage src={recipe.image} alt={recipe.title} loading="lazy" />
         <span className={`photo-tag${isDessert ? " dessert" : ""}`}>
           {recipe.cuisineEmoji} {recipe.cuisineName}
         </span>
@@ -52,16 +54,16 @@ export function RecipeCard({ recipe, isFavorite, onToggleFavorite, onOpen }: Pro
           </div>
         </div>
         <div className="recipe-bottom">
-          <span className="recipe-rating">
-            ★ {recipe.rating.toFixed(1)} <small>({recipe.reviews})</small>
-          </span>
+          <Link className="card-detail" to={`/recipes/${recipe.id}`}>
+            Полный рецепт <span aria-hidden="true">↗</span>
+          </Link>
           <button
             className="card-open"
             type="button"
-            aria-label={`Открыть рецепт: ${recipe.title}`}
+            aria-label={`Быстрый просмотр рецепта: ${recipe.title}`}
             onClick={() => onOpen(recipe)}
           >
-            ↗
+            ⌕
           </button>
         </div>
       </div>

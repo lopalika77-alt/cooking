@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Recipe } from "../types";
 import { formatAmount, formatMinutes } from "../lib/format";
 import { Modal } from "./Modal";
+import { RecipeImage } from "./RecipeImage";
 
 interface Props {
   recipe: Recipe;
@@ -41,11 +42,11 @@ export function RecipeModal({ recipe, isFavorite, inMenu, onToggleFavorite, onTo
   return (
     <Modal title={recipe.title} onClose={onClose}>
       <div className="modal-hero">
-        <img src={recipe.image} alt={recipe.title} />
+        <RecipeImage src={recipe.image} alt={recipe.title} />
         <div className="modal-hero-text">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
-            {recipe.cuisineEmoji} {recipe.cuisineName} · {recipe.rating.toFixed(1)} ★ ({recipe.reviews} отзывов)
+            {recipe.cuisineEmoji} {recipe.cuisineName}
           </p>
           <h2>{recipe.title}</h2>
         </div>
@@ -81,6 +82,7 @@ export function RecipeModal({ recipe, isFavorite, inMenu, onToggleFavorite, onTo
             <span>углеводы</span>
           </div>
         </div>
+        <p className="nutrition-disclaimer">КБЖУ рассчитано ориентировочно на порцию и зависит от выбранных продуктов.</p>
 
         <div className="recipe-columns">
           <section>
