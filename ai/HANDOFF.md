@@ -40,11 +40,12 @@
 - Vercel: у пользователя аккаунт через GitHub бесплатный; проекты нужно создать вручную на vercel.com (Add New… → Project → репозиторий → Root Directory `frontend`, затем `backend`), не меняя Application Preset (Vite/Other) и не заполняя Environment Variables.
 - Нужно добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) — подробности в `DEPLOY_VERCEL.md`.
 - Открыто: заменить placeholder-домен backend в `frontend/vercel.json` на реальный после первого деплоя; проверить, что Unsplash-ссылки на изображения валидны.
-- Исправлен деплой бэкенда на Vercel (ошибка `STATIC_BUILD_NO_OUT_DIR`): `backend/api/index.js` (CommonJS-хендлер вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS; подключает собранный `dist/app.module`), `backend/vercel.json` (`functions.api/index.js` runtime `@vercel/node` + `includeFiles: dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), удалена прямая зависимость `express` из `backend/package.json` (конфликт express 4 с express 5 внутри `@nestjs/platform-express`; используется вложенный express 5 через `require.resolve`).
+- Исправлен деплой бэкенда на Vercel (ошибка `STATIC_BUILD_NO_OUT_DIR`): `backend/api/index.js` (CommonJS-хендлер вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS; подключает собранный `dist/app.module`), `backend/vercel.json` (`functions.api/index.js` с `includeFiles: dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), удалена прямая зависимость `express` из `backend/package.json` (конфликт express 4 с express 5 внутри `@nestjs/platform-express`; используется вложенный express 5 через `require.resolve`).
+- Ошибка `invalid_function_runtime` (Vercel требует версию в runtime) исправлена коммитом `546192e`: из `backend/vercel.json` убрано поле `runtime` из `functions.api/index.js` — Node-рантайм Vercel определяет автоматически.
 
 ## Следующий шаг
 
-1. Проверить в Vercel → проект backend → Deployments результат пересборки после коммита `b7ed6a5` (ошибка `STATIC_BUILD_NO_OUT_DIR` должна уйти).
+1. Проверить в Vercel → проект backend → Deployments результат пересборки после коммита `546192e` (ошибки `STATIC_BUILD_NO_OUT_DIR` и `invalid_function_runtime` должны уйти; если объявится новая — смотреть лог).
 2. Добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) в GitHub → Settings → Secrets and variables → Actions, чтобы заработал Deploy workflow из GitHub Actions.
 3. Взять реальный домен задеплоенного backend (вида `https://cooking-backend-xxxx.vercel.app`) и заменить placeholder `https://flavoriz-api.vercel.app` в `frontend/vercel.json`, затем запушить.
 
