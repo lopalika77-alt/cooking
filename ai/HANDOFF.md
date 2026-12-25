@@ -4,11 +4,11 @@
 
 ## Текущая задача
 
-Исправить GitHub Actions deploy workflow на Vercel: команды запускаются из корня репозитория, а корневые папки `frontend` и `backend` берутся из настроек соответствующих Vercel-проектов.
+Отключить дублирующий Git-деплой Vercel для production-ветки `main`, сохранив GitHub Actions как единственный путь production-деплоя обоих проектов.
 
 ## Последний результат
 
-В `.github/workflows/deploy.yml` удалены `defaults.run.working-directory` для обоих deploy-заданий, чтобы не складывать рабочую папку GitHub Actions с Root Directory проекта Vercel. Настройки проектов Vercel не менялись. Удалённый запуск workflow и production-деплой ещё не проверены.
+В `frontend/vercel.json` и `backend/vercel.json` установлено `git.deploymentEnabled.main: false`: после отправки настроек на Vercel Git-интеграция не должна создавать дублирующий production-деплой из `main`, а preview-деплои остальных веток сохраняются. GitHub Actions workflow не менялся и продолжает отправлять оба production-деплоя через Vercel CLI после `push` в `main`; применение нового поведения в облаке ещё нужно проверить.
 
 Создано монорепо:
 
@@ -20,7 +20,7 @@
 
 ## Затронутые файлы
 
-В этой задаче: `.github/workflows/deploy.yml`, `ai/HANDOFF.md`.
+В этой задаче: `frontend/vercel.json`, `backend/vercel.json`, `DEPLOY_VERCEL.md`, `AI_CONTEXT.md`, `ai/HANDOFF.md`.
 
 ## Проверки
 
@@ -30,7 +30,7 @@
 - Логика RecipesService проверена скриптом: 13 рецептов, 4 десерта, фильтры по кухне/поиску/калориям работают.
 - Превью фронтенда проверено в headless-браузере: сайдбар кухонь, десерты (4 карточки), модалка рецепта (4 КБЖУ, 6 ингредиентов, 4 шага), калькулятор порций (300 г → 400 г), избранное, конструктор меню (5 слотов). API-запросы на preview возвращали 500 (нет прокси/бэкенда) — сработал fallback.
 - После фикса backend-хендлера (`api/index.js`) локально проверено: HTTP 200, `/api/recipes` → 13 рецептов, `/api/cuisines` → 8 кухонь, `/api/recipes/tiramisu` → servings 6; `typecheck` и `build` бэкенда проходят.
-- `git diff --check` — без ошибок; Git показал только предупреждения о LF/CRLF. Workflow просмотрен, `actionlint` и Python YAML-парсер в окружении отсутствуют. Удалённый запуск GitHub Actions и production-деплой ещё не проверены.
+- JSON в `frontend/vercel.json` и `backend/vercel.json` разобран без ошибок; `git diff --check` — без ошибок (Git сообщил только о нормализации LF/CRLF). Удалённый запуск GitHub Actions и применение настройки на Vercel после push ещё не проверены.
 
 ## Принятые решения и открытые вопросы
 
@@ -39,7 +39,8 @@
 - Избранное и меню хранятся в localStorage; серверного хранения нет.
 - Код запушен в https://github.com/lopalika77-alt/cooking.git (ветка `main`, коммиты `a46f44d`, `d55e9c2`, `d16138f`, `9363dba`, `b7ed6a5` и далее).
 - GitHub Actions CI (`.github/workflows/ci.yml`) проверяет типы и сборки. Пользователь сообщил, что добавил четыре Vercel-секрета в GitHub; их значения не записывать.
-- Предыдущий ручной запуск Deploy workflow завершился ошибкой из-за запуска Vercel CLI внутри `frontend`/`backend` при уже заданных Root Directory. В текущей задаче удалены `working-directory`; результат нового запуска ещё неизвестен. Возможна параллельная публикация через собственную Vercel GitHub-интеграцию.
+- GitHub Actions workflow `deploy.yml` публикует frontend и backend через Vercel CLI после `push` в `main`; пользователь сообщил, что добавил необходимые GitHub Secrets. Значения секретов не записывать.
+- В локальной конфигурации Vercel Git-деплой отключён для `main`, но оставлен для preview в других ветках. После отправки в `main` нужно проверить удалённый workflow и отсутствие второго production-деплоя.
 - Vercel: у пользователя аккаунт через GitHub бесплатный; проекты нужно создать вручную на vercel.com (Add New… → Project → репозиторий → Root Directory `frontend`, затем `backend`), не меняя Application Preset (Vite/Other) и не заполняя Environment Variables.
 - Backend задеплоен на Vercel (production `https://cooking-backend-dstf.vercel.app`), фронт — на `https://cooking-frontend-gules.vercel.app` (Vercel-деплой по `febd353`). `frontend/vercel.json` проксирует `/api/*` на production-домен backend. Проверено end-to-end: фронт открывается, `/api/recipes` на фронте отдаёт JSON 13 рецептов с `cuisineName` (ходит в живой NestJS API, не fallback). Bэкенд: `/api/recipes` → 13, `/api/cuisines` → 8, `/api/recipes/tiramisu` → 200.
 - Исправлен деплой бэкенда на Vercel (ошибка `STATIC_BUILD_NO_OUT_DIR`): `backend/api/index.js` (CommonJS-хендлер вместо TS — Vercel esbuild не эмитит декоратор-метаданные NestJS; подключает собранный `dist/app.module`), `backend/vercel.json` (`functions.api/index.js` с `includeFiles: dist/**`, rewrite на `/api/index.js`), `backend/public/.gitkeep` (пустой статический output), удалена прямая зависимость `express` из `backend/package.json` (конфликт express 4 с express 5 внутри `@nestjs/platform-express`; используется вложенный express 5 через `require.resolve`).
@@ -47,7 +48,7 @@
 
 ## Следующий шаг
 
-После отправки изменений в `main` проверить в GitHub Actions, что задания `Deploy frontend → Vercel` и `Deploy backend (NestJS) → Vercel` завершились успешно, а новые production-деплои получили статус `Ready`.
+После отправки изменений в `main` проверить успешный запуск обоих заданий GitHub Actions и статус `Ready` у обоих production-деплоев; убедиться, что для коммита `main` не появился второй Git-интеграционный production-деплой Vercel.
 
 Идеи для дальнейшего развития (не делаться без согласования): больше рецептов, БД (Vercel KV/Neon), отдельная страница рецепта, расширение конструктора меню.
 

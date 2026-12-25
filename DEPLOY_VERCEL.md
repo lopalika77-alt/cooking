@@ -1,6 +1,6 @@
 # Деплой Flavoriz на Vercel — пошаговый гайд
 
-Схема: один GitHub-репозиторий (монорепо) → два проекта на Vercel (`frontend` и `backend`) → GitHub Actions заливает оба после каждого коммита в `main`.
+Схема: один GitHub-репозиторий (монорепо) → два проекта на Vercel (`frontend` и `backend`) → GitHub Actions деплоит оба проекта в production после каждого `push` в `main`.
 
 ---
 
@@ -9,12 +9,14 @@
 | Файл | Назначение |
 | --- | --- |
 | `frontend/` | React + Vite + TypeScript (сайт) |
-| `frontend/vercel.json` | Rewrite `/api/*` → backend + SPA-fallback |
+| `frontend/vercel.json` | Rewrite `/api/*` → backend + SPA-fallback; отключает Git-деплой Vercel для `main` |
 | `backend/` | NestJS API (данные рецептов в `src/data/recipes.ts`) |
-| `backend/api/index.ts` | Serverless-точка входа NestJS для Vercel |
-| `backend/vercel.json` | Все запросы → `/api` |
+| `backend/api/index.js` | Serverless-точка входа NestJS для Vercel |
+| `backend/vercel.json` | Все запросы → `/api`; отключает Git-деплой Vercel для `main` |
 | `.github/workflows/ci.yml` | Проверка типов и сборка на каждый push/PR |
 | `.github/workflows/deploy.yml` | Автодеплой на Vercel после push в `main` |
+
+Настройки `git.deploymentEnabled` в обоих `vercel.json` предотвращают второй production-деплой из GitHub-интеграции Vercel. GitHub Actions продолжает деплой через Vercel CLI; Vercel может создавать preview-деплои для остальных веток.
 
 ---
 
@@ -22,7 +24,7 @@
 
 Репозиторий: https://github.com/lopalika77-alt/cooking.git (ветка `main`). Ветка уже создана и запушена, workflow-файлы лежат в `.github/workflows/`.
 
-> После любых изменений: `git add -A && git commit -m "..." && git push` — запустится CI и деплой на Vercel (после настройки секретов, см. ниже).
+> После изменений: отправь коммит в `main` командой `git push` — запустятся CI и GitHub Actions-деплой обоих проектов на Vercel. Локальный коммит без `push` и `push` в другие ветки не обновляют production.
 
 ---
 
