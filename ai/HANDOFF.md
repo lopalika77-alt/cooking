@@ -36,7 +36,7 @@
 - Избранное и меню хранятся в localStorage; серверного хранения нет.
 - Код запушен в https://github.com/lopalika77-alt/cooking.git (ветка `main`, коммиты `a46f44d`, `d55e9c2`, `d16138f`, `9363dba`, `b7ed6a5` и далее).
 - GitHub Actions: CI (`.github/workflows/ci.yml`) проходит успешно на каждом push; Deploy to Vercel запускается на каждый push в `main`, но остаётся в `queued`/падает на шаге «Pull Vercel environment», потому что Vercel-секреты ещё не добавлены. После добавления секретов автодеплой фронта и бэка пойдёт сам после каждого коммита — ручной правки workflow не требуется.
-- У Vercel есть и собственная GitHub-интеграция: после push в `main` Vercel сам запускает пересборку обоих проектов (именно на ней была ошибка `STATIC_BUILD_NO_OUT_DIR` для backend). Фикс `b7ed6a5` должен этот путь вылечить; результат нового Vercel-деплоя нужно проверить в Vercel → проект backend → Deployments.
+- **Автодеплой после каждого коммита работает через Vercel-интеграцию** (Vercel сам пересобирает оба проекта на каждый push в `main`), а не через GitHub Actions: workflow `Deploy to Vercel` пока в `queued`/падает, т.к. секреты не добавлены. CI в GitHub Actions зелёный. Оба пути одновременно избыточны — пользователю предложено выбрать один (отключить deploy-джоб в Actions или оставить оба после добавления секретов).
 - Vercel: у пользователя аккаунт через GitHub бесплатный; проекты нужно создать вручную на vercel.com (Add New… → Project → репозиторий → Root Directory `frontend`, затем `backend`), не меняя Application Preset (Vite/Other) и не заполняя Environment Variables.
 - Нужно добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) — подробности в `DEPLOY_VERCEL.md`.
 - Backend задеплоен на Vercel (production `https://cooking-backend-dstf.vercel.app`), фронт — на `https://cooking-frontend-gules.vercel.app` (Vercel-деплой по `febd353`). `frontend/vercel.json` проксирует `/api/*` на production-домен backend. Проверено end-to-end: фронт открывается, `/api/recipes` на фронте отдаёт JSON 13 рецептов с `cuisineName` (ходит в живой NestJS API, не fallback). Bэкенд: `/api/recipes` → 13, `/api/cuisines` → 8, `/api/recipes/tiramisu` → 200.
@@ -45,8 +45,11 @@
 
 ## Следующий шаг
 
-1. Проверить в Vercel → проект backend → Deployments результат пересборки после коммита `546192e` (ошибки `STATIC_BUILD_NO_OUT_DIR` и `invalid_function_runtime` должны уйти; если объявится новая — смотреть лог).
-2. Добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) в GitHub → Settings → Secrets and variables → Actions, чтобы заработал Deploy workflow из GitHub Actions.
-3. Взять реальный домен задеплоенного backend (вида `https://cooking-backend-xxxx.vercel.app`) и заменить placeholder `https://flavoriz-api.vercel.app` в `frontend/vercel.json`, затем запушить.
+Проект уже развёрнут и работает end-to-end; обязательных шагов не осталось. Опционально — выбрать один из путей автодеплоя:
+
+1. Оставить как сейчас: Vercel-интеграция деплоит на каждый push, а в GitHub Actions отключить/убрать deploy-джоб (оставить только CI).
+2. Либо добавить 4 секрета (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_FRONTEND`, `VERCEL_PROJECT_ID_BACKEND`) в GitHub → Settings → Secrets and variables → Actions, чтобы заработал Deploy workflow из GitHub Actions.
+
+Идеи для дальнейшего развития (не делаться без согласования): больше рецептов, БД (Vercel KV/Neon), отдельная страница рецепта, расширение конструктора меню.
 
 Для будущих правок кода сначала задать уточняющий вопрос и дождаться ответа пользователя.
